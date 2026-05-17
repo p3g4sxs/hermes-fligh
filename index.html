@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flappy Kiro</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #1a1a2e;
+    }
+    canvas {
+      display: block;
+      border: 2px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="400" height="600"></canvas>
+  <noscript>
+    <p style="color: white; text-align: center; padding: 2rem;">
+      JavaScript is required to play Flappy Kiro. Please enable JavaScript in your browser settings.
+    </p>
+  </noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
