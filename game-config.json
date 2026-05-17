@@ -1,0 +1,138 @@
+{
+  "physics": {
+    "gravity": 800,
+    "gravityUnit": "px/s²",
+    "jumpVelocity": -300,
+    "jumpVelocityUnit": "px/s",
+    "terminalVelocityDown": 600,
+    "terminalVelocityUp": -400,
+    "deltaTimeCap": 250,
+    "deltaTimeCapUnit": "ms"
+  },
+  "walls": {
+    "speed": 120,
+    "speedUnit": "px/s",
+    "gapSize": 140,
+    "gapSizeUnit": "px",
+    "spacing": 350,
+    "spacingUnit": "px",
+    "bodyWidth": 52,
+    "capHeight": 20,
+    "capOverhang": 4,
+    "minEdgeDistance": 60,
+    "speedIncrement": 15,
+    "speedIncrementPer": 10,
+    "maxSpeed": 250,
+    "bodyColor": "#4CAF50",
+    "capColor": "#388E3C"
+  },
+  "canvas": {
+    "width": 400,
+    "height": 600
+  },
+  "ghosty": {
+    "startXFraction": 0.25,
+    "spriteSize": 32,
+    "hitboxRadius": 12,
+    "invincibilityDuration": 500,
+    "invincibilityDurationUnit": "ms"
+  },
+  "scoring": {
+    "indicatorDriftY": 30,
+    "indicatorDuration": 600,
+    "indicatorFontSize": 18
+  },
+  "milestone": {
+    "interval": 100,
+    "transitionDuration": 500,
+    "backgroundTones": [
+      "#87CEEB",
+      "#FFD700",
+      "#FF6B6B",
+      "#A78BFA",
+      "#34D399",
+      "#F472B6"
+    ],
+    "variantTints": [
+      null,
+      "#FFD700",
+      "#FF6B6B",
+      "#A78BFA",
+      "#34D399",
+      "#F472B6"
+    ]
+  },
+  "gameOver": {
+    "inputCooldown": 500,
+    "inputCooldownUnit": "ms"
+  },
+  "audio": {
+    "bgMusicVolume": 0.25,
+    "sfxVolume": 0.6,
+    "jumpSrc": "assets/jump.wav",
+    "gameOverSrc": "assets/game_over.wav"
+  },
+  "particles": {
+    "emitInterval": 3,
+    "emitIntervalUnit": "frames",
+    "lifetime": 400,
+    "lifetimeUnit": "ms",
+    "initialOpacity": 0.8,
+    "minRadius": 2,
+    "maxRadius": 4,
+    "driftY": 60,
+    "driftYUnit": "px/s"
+  },
+  "clouds": {
+    "layers": {
+      "foreground": {
+        "count": 2,
+        "widthMin": 80,
+        "widthMax": 120,
+        "opacityMin": 0.6,
+        "opacityMax": 0.8,
+        "speed": 90
+      },
+      "midground": {
+        "count": 2,
+        "widthMin": 50,
+        "widthMax": 80,
+        "opacityMin": 0.4,
+        "opacityMax": 0.6,
+        "speed": 60
+      },
+      "background": {
+        "count": 2,
+        "widthMin": 30,
+        "widthMax": 50,
+        "opacityMin": 0.2,
+        "opacityMax": 0.4,
+        "speed": 30
+      }
+    },
+    "heightFraction": 0.66,
+    "cornerRadius": 8,
+    "initialCount": { "min": 3, "max": 6 }
+  },
+  "ground": {
+    "height": 30,
+    "color": "#1a1a2e"
+  },
+  "optimization": {
+    "targetFPS": 60,
+    "pipePoolSize": 8,
+    "particlePoolSize": 30,
+    "scoreIndicatorPoolSize": 5
+  },
+  "collision": {
+    "screenShakeAmplitude": 5,
+    "screenShakeDuration": 300,
+    "flashDuration": 500,
+    "flashInterval": 80,
+    "tumbleSpeed": 300
+  },
+  "render": {
+    "backgroundTextureDensity": 200,
+    "backgroundTextureOpacity": 0.05
+  }
+}
