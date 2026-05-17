@@ -44,6 +44,14 @@ export function createInitialState() {
     milestoneIndex: 0,
     gameOverElapsed: 0,
     frameCount: 0,
+    laser: {
+      ready: true,
+      cooldownElapsed: 0,
+      firing: false,
+      beamElapsed: 0,
+      beamTargetX: 0,
+      beamTargetY: 0,
+    },
   };
 }
 
@@ -85,6 +93,11 @@ export function resetGameState(state) {
   state.milestoneIndex = 0;
   state.gameOverElapsed = 0;
   state.frameCount = 0;
+
+  state.laser.ready = true;
+  state.laser.cooldownElapsed = 0;
+  state.laser.firing = false;
+  state.laser.beamElapsed = 0;
 
   return state;
 }

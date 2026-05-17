@@ -117,6 +117,34 @@ setupInput(canvas, {
     }
     startMusic();
   },
+
+  onLaser() {
+    if (!state.laser.ready) return;
+
+    // Fire laser
+    state.laser.ready = false;
+    state.laser.cooldownElapsed = 0;
+    state.laser.firing = true;
+    state.laser.beamElapsed = 0;
+
+    // Find the nearest pipe ahead of Hermes and destroy it
+    const hermesCenterX = state.ghosty.x + CONFIG.ghosty.spriteSize / 2;
+    const hermesCenterY = state.ghosty.y + CONFIG.ghosty.spriteSize / 2;
+    state.laser.beamTargetX = CONFIG.canvas.width;
+    state.laser.beamTargetY = hermesCenterY;
+
+    // Remove the first pipe ahead of Hermes
+    let destroyed = false;
+    for (let i = 0; i < state.pipes.length; i++) {
+      const pipe = state.pipes[i];
+      if (pipe.x > hermesCenterX - 20 && !destroyed) {
+        state.laser.beamTargetX = pipe.x + CONFIG.pipes.bodyWidth / 2;
+        state.pipes.splice(i, 1);
+        destroyed = true;
+        break;
+      }
+    }
+  },
 });
 
 // ─── Game Loop ──────────────────────────────────────────────────────────────
@@ -223,6 +251,23 @@ function updatePlaying(dt, now) {
 
   // ── Screen shake ──
   updateScreenShake(frameDtMs);
+
+  // ── Laser cooldown ──
+  if (!state.laser.ready) {
+    state.laser.cooldownElapsed += frameDtMs;
+    if (state.laser.cooldownElapsed >= CONFIG.laser.cooldown) {
+      state.laser.ready = true;
+      state.laser.cooldownElapsed = 0;
+    }
+  }
+
+  // ── Laser beam animation ──
+  if (state.laser.firing) {
+    state.laser.beamElapsed += frameDtMs;
+    if (state.laser.beamElapsed >= CONFIG.laser.beamDuration) {
+      state.laser.firing = false;
+    }
+  }
 
   // ── Score indicators cleanup ──
   state.scoreIndicators = state.scoreIndicators.filter(

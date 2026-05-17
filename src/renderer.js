@@ -57,7 +57,7 @@ const animation = {
 export async function initRenderer() {
   // Load ghosty sprite
   ghostySprite = new Image();
-  ghostySprite.src = 'assets/ghosty.png';
+  ghostySprite.src = 'assets/hermes.png';
 
   await new Promise((resolve) => {
     ghostySprite.onload = () => {
@@ -107,7 +107,7 @@ function createBackgroundTexture() {
 }
 
 /**
- * Creates an off-screen canvas for the ground bar (static element).
+ * Creates an off-screen canvas for the ground bar (stone pavement).
  * @returns {HTMLCanvasElement}
  */
 function createGroundCanvas() {
@@ -116,8 +116,26 @@ function createGroundCanvas() {
   canvas.height = CONFIG.ground.height;
   const ctx = canvas.getContext('2d');
 
+  // Stone base
   ctx.fillStyle = CONFIG.ground.color;
   ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Stone block lines (horizontal)
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.2)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(0, 8);
+  ctx.lineTo(canvas.width, 8);
+  ctx.stroke();
+
+  // Vertical stone joints
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.15)';
+  for (let x = 0; x < canvas.width; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
 
   return canvas;
 }
@@ -242,6 +260,9 @@ export function render(ctx, state, now, dt) {
   // 6. Particles
   renderParticles(ctx, state, now);
 
+  // 6.5 Laser beam
+  renderLaser(ctx, state);
+
   // 7. Ghosty
   renderGhosty(ctx, state);
 
@@ -253,6 +274,11 @@ export function render(ctx, state, now, dt) {
 
   // 10. Score display HUD
   renderScoreDisplay(ctx, state);
+
+  // 10.5 Laser cooldown timer
+  if (state.phase === 'playing') {
+    renderLaserTimer(ctx, state);
+  }
 
   // 11. State overlays
   renderOverlays(ctx, state, now);
@@ -318,59 +344,120 @@ function renderCloudLayer(ctx, clouds, layer) {
 }
 
 /**
- * Renders all pipes with body and cap batching.
+ * Renders all obstacles as pixel-art style tech error blocks.
  */
 function renderPipes(ctx, pipes) {
   if (pipes.length === 0) return;
 
-  const { bodyWidth, capHeight, capOverhang, bodyColor, capColor } = CONFIG.pipes;
+  const { bodyWidth, capHeight, capOverhang } = CONFIG.pipes;
 
-  // Batch: draw all pipe bodies first (same fillStyle)
-  ctx.fillStyle = bodyColor;
+  // Disable image smoothing for crisp pixel art look
+  ctx.imageSmoothingEnabled = false;
+
   for (let i = 0; i < pipes.length; i++) {
     const pipe = pipes[i];
     const topRect = getTopRect(pipe);
     const bottomRect = getBottomRect(pipe);
-
-    // Top body
-    ctx.fillRect(
-      Math.round(topRect.left),
-      Math.round(topRect.top),
-      Math.round(topRect.right - topRect.left),
-      Math.round(topRect.bottom - topRect.top)
-    );
-
-    // Bottom body
-    ctx.fillRect(
-      Math.round(bottomRect.left),
-      Math.round(bottomRect.top),
-      Math.round(bottomRect.right - bottomRect.left),
-      Math.round(bottomRect.bottom - bottomRect.top)
-    );
-  }
-
-  // Batch: draw all pipe caps (same fillStyle)
-  ctx.fillStyle = capColor;
-  for (let i = 0; i < pipes.length; i++) {
-    const pipe = pipes[i];
     const topCapRect = getTopCapRect(pipe);
     const bottomCapRect = getBottomCapRect(pipe);
 
-    // Top cap
-    ctx.fillRect(
-      Math.round(topCapRect.left),
-      Math.round(topCapRect.top),
-      Math.round(topCapRect.right - topCapRect.left),
-      Math.round(topCapRect.bottom - topCapRect.top)
-    );
+    // ── Top obstacle ──
+    drawPixelBlock(ctx, topRect, topCapRect, pipe.label, 'top');
 
-    // Bottom cap
-    ctx.fillRect(
-      Math.round(bottomCapRect.left),
-      Math.round(bottomCapRect.top),
-      Math.round(bottomCapRect.right - bottomCapRect.left),
-      Math.round(bottomCapRect.bottom - bottomCapRect.top)
-    );
+    // ── Bottom obstacle ──
+    drawPixelBlock(ctx, bottomRect, bottomCapRect, pipe.label, 'bottom');
+  }
+
+  ctx.imageSmoothingEnabled = true;
+}
+
+/**
+ * Draws a single pixel-art style tech obstacle block.
+ */
+function drawPixelBlock(ctx, bodyRect, capRect, label, position) {
+  const x = Math.round(bodyRect.left);
+  const y = Math.round(bodyRect.top);
+  const w = Math.round(bodyRect.right - bodyRect.left);
+  const h = Math.round(bodyRect.bottom - bodyRect.top);
+  const px = 4; // pixel size for the retro grid
+
+  // Body: dark background with pixel grid pattern
+  ctx.fillStyle = '#0D1117';
+  ctx.fillRect(x, y, w, h);
+
+  // Pixel grid overlay (subtle scanlines)
+  ctx.fillStyle = 'rgba(30, 40, 55, 0.8)';
+  for (let row = y; row < y + h; row += px * 2) {
+    ctx.fillRect(x, row, w, px);
+  }
+
+  // Inner border (pixel-perfect, 4px thick)
+  ctx.fillStyle = '#FF3333';
+  // Top edge
+  ctx.fillRect(x, y, w, px);
+  // Bottom edge
+  ctx.fillRect(x, y + h - px, w, px);
+  // Left edge
+  ctx.fillRect(x, y, px, h);
+  // Right edge
+  ctx.fillRect(x + w - px, y, px, h);
+
+  // Corner pixels (brighter for pixel art feel)
+  ctx.fillStyle = '#FF6600';
+  ctx.fillRect(x, y, px, px);
+  ctx.fillRect(x + w - px, y, px, px);
+  ctx.fillRect(x, y + h - px, px, px);
+  ctx.fillRect(x + w - px, y + h - px, px, px);
+
+  // Warning cap (pixelated stripe pattern)
+  const cx = Math.round(capRect.left);
+  const cy = Math.round(capRect.top);
+  const cw = Math.round(capRect.right - capRect.left);
+  const ch = Math.round(capRect.bottom - capRect.top);
+
+  ctx.fillStyle = '#FF6600';
+  ctx.fillRect(cx, cy, cw, ch);
+
+  // Diagonal warning stripes on cap (pixel style)
+  ctx.fillStyle = '#1a1a2e';
+  for (let s = -ch; s < cw; s += px * 3) {
+    ctx.fillRect(cx + s, cy, px, ch);
+  }
+
+  // Cap border
+  ctx.fillStyle = '#FF3333';
+  ctx.fillRect(cx, cy, cw, px);
+  ctx.fillRect(cx, cy + ch - px, cw, px);
+
+  // ── Label text ──
+  if (h > 40) {
+    const centerX = Math.round(x + w / 2);
+    const centerY = Math.round(y + h / 2);
+
+    ctx.save();
+    ctx.translate(centerX, centerY);
+    ctx.rotate(-Math.PI / 2);
+
+    // Text shadow (pixel offset)
+    ctx.font = 'bold 11px "Courier New", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#000000';
+    ctx.fillText(label || 'ERROR', 1, 1);
+
+    // Main text (bright red/orange for visibility)
+    ctx.fillStyle = '#FF4444';
+    ctx.fillText(label || 'ERROR', 0, 0);
+
+    ctx.restore();
+  }
+
+  // Small blinking pixel indicators (decorative)
+  ctx.fillStyle = '#00FF00';
+  if (h > 60) {
+    // Green "status" pixel near top-left
+    const indicatorY = position === 'top' ? y + h - px * 4 : y + px * 2;
+    ctx.fillRect(x + px * 2, indicatorY, px, px);
   }
 }
 
@@ -383,7 +470,7 @@ function renderParticles(ctx, state, now) {
 
   // Get current variant tint for particle color
   const tint = getVariantTint(state.ghosty.variantIndex);
-  const color = tint || '#ffffff';
+  const color = tint || '#FFD700'; // gold particles by default (Hermes)
 
   for (let i = 0; i < particles.length; i++) {
     const p = particles[i];
@@ -507,26 +594,68 @@ function getCurrentTint(state) {
 
 /**
  * Renders the fallback placeholder when sprite fails to load.
- * 24×24 white circle with two black dot eyes.
+ * Hermes character: head with winged helmet, body, and sandals.
  */
 function renderFallbackGhosty(ctx, yOffset) {
-  const radius = 12;
-
-  // White circle body
-  ctx.fillStyle = '#ffffff';
+  // Body (tunic)
+  ctx.fillStyle = '#F5F5DC'; // beige tunic
   ctx.beginPath();
-  ctx.arc(0, yOffset, radius, 0, Math.PI * 2);
+  ctx.ellipse(0, yOffset + 4, 8, 10, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  // Left eye
+  // Head
+  ctx.fillStyle = '#FDBCB4'; // skin tone
+  ctx.beginPath();
+  ctx.arc(0, yOffset - 8, 7, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Winged helmet
+  ctx.fillStyle = '#DAA520'; // gold helmet
+  ctx.beginPath();
+  ctx.arc(0, yOffset - 11, 7, Math.PI, 0); // top half circle
+  ctx.fill();
+
+  // Wings on helmet (left)
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.moveTo(-7, yOffset - 11);
+  ctx.lineTo(-14, yOffset - 16);
+  ctx.lineTo(-10, yOffset - 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // Wings on helmet (right)
+  ctx.beginPath();
+  ctx.moveTo(7, yOffset - 11);
+  ctx.lineTo(14, yOffset - 16);
+  ctx.lineTo(10, yOffset - 10);
+  ctx.closePath();
+  ctx.fill();
+
+  // Eyes
   ctx.fillStyle = '#000000';
   ctx.beginPath();
-  ctx.arc(-4, yOffset - 2, 2, 0, Math.PI * 2);
+  ctx.arc(-3, yOffset - 8, 1.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(3, yOffset - 8, 1.5, 0, Math.PI * 2);
   ctx.fill();
 
-  // Right eye
+  // Winged sandals (small wings at feet)
+  ctx.fillStyle = '#FFFFFF';
+  // Left sandal wing
   ctx.beginPath();
-  ctx.arc(4, yOffset - 2, 2, 0, Math.PI * 2);
+  ctx.moveTo(-5, yOffset + 12);
+  ctx.lineTo(-10, yOffset + 9);
+  ctx.lineTo(-6, yOffset + 11);
+  ctx.closePath();
+  ctx.fill();
+  // Right sandal wing
+  ctx.beginPath();
+  ctx.moveTo(5, yOffset + 12);
+  ctx.lineTo(10, yOffset + 9);
+  ctx.lineTo(6, yOffset + 11);
+  ctx.closePath();
   ctx.fill();
 }
 
@@ -598,6 +727,92 @@ function renderScoreDisplay(ctx, state) {
   ctx.restore();
 }
 
+// ─── Laser rendering ────────────────────────────────────────────────────────
+
+/**
+ * Renders the laser beam when firing and the cooldown timer on bottom-left.
+ */
+function renderLaser(ctx, state) {
+  const { laser, ghosty } = state;
+
+  // Draw beam if firing
+  if (laser.firing) {
+    const progress = laser.beamElapsed / CONFIG.laser.beamDuration;
+    const opacity = 1 - progress;
+    const centerX = ghosty.x + CONFIG.ghosty.spriteSize / 2;
+    const centerY = ghosty.y + CONFIG.ghosty.spriteSize / 2;
+
+    ctx.save();
+    ctx.globalAlpha = opacity;
+
+    // Main beam (bright cyan/white)
+    ctx.strokeStyle = '#00FFFF';
+    ctx.lineWidth = 4;
+    ctx.shadowColor = '#00FFFF';
+    ctx.shadowBlur = 10;
+    ctx.beginPath();
+    ctx.moveTo(Math.round(centerX + CONFIG.ghosty.spriteSize / 2), Math.round(centerY));
+    ctx.lineTo(Math.round(laser.beamTargetX), Math.round(laser.beamTargetY));
+    ctx.stroke();
+
+    // Inner beam (white core)
+    ctx.strokeStyle = '#FFFFFF';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(Math.round(centerX + CONFIG.ghosty.spriteSize / 2), Math.round(centerY));
+    ctx.lineTo(Math.round(laser.beamTargetX), Math.round(laser.beamTargetY));
+    ctx.stroke();
+
+    // Impact flash at target
+    if (progress < 0.5) {
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(Math.round(laser.beamTargetX), Math.round(laser.beamTargetY), 12 * (1 - progress), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
+/**
+ * Renders the laser cooldown timer on the bottom-left corner.
+ */
+function renderLaserTimer(ctx, state) {
+  const { laser } = state;
+  const x = 15;
+  const y = CONFIG.canvas.height - CONFIG.ground.height / 2;
+
+  ctx.save();
+  ctx.font = 'bold 12px "Courier New", monospace';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+
+  if (laser.ready) {
+    // Ready indicator
+    ctx.fillStyle = '#00FF00';
+    ctx.fillText('⚡ READY [L]', x, y);
+  } else {
+    // Cooldown countdown
+    const remaining = Math.ceil((CONFIG.laser.cooldown - laser.cooldownElapsed) / 1000);
+    const progress = laser.cooldownElapsed / CONFIG.laser.cooldown;
+
+    // Background bar
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.fillRect(x, y - 6, 80, 12);
+
+    // Progress bar
+    ctx.fillStyle = '#FF6600';
+    ctx.fillRect(x, y - 6, 80 * progress, 12);
+
+    // Text
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillText(`⚡ ${remaining}s`, x + 2, y);
+  }
+
+  ctx.restore();
+}
+
 // ─── Overlay rendering ──────────────────────────────────────────────────────
 
 /**
@@ -632,11 +847,11 @@ function renderMainMenu(ctx, state) {
 
   // Shadow
   ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-  ctx.fillText('FLAPPY KIRO', width / 2 + 2, height / 4 + 2);
+  ctx.fillText('HERMES FLIGHT', width / 2 + 2, height / 4 + 2);
 
   // Text
   ctx.fillStyle = '#ffffff';
-  ctx.fillText('FLAPPY KIRO', width / 2, height / 4);
+  ctx.fillText('HERMES FLIGHT', width / 2, height / 4);
 
   // High score display
   ctx.font = 'bold 18px "Courier New", monospace';

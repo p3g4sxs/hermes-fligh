@@ -25,8 +25,7 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
   - [x] 1.1 Create `index.html` entry point and `src/config.js` module with values from `game-config.json`
     - Create `index.html` with a 400×600 canvas element, ES module script tag pointing to `src/main.js`, and a `<noscript>` fallback message
     - Create `src/config.js` exporting the full CONFIG object with all physics, canvas, ghosty, pipes, collision, optimization, scoring, milestone, gameOver, audio, particles, clouds, ground, and render constants
-    - **Load/align values from `game-config.json`**: gravity 800 px/s², jump velocity -300 px/s, terminal velocity down 600 px/s, terminal velocity up -400 px/s, wall speed 120 px/s, gap size 140px, wall spacing 350px, sprite size 32×32px, hitbox radius 12px
-    - Validate that CONFIG values match the authoritative `game-config.json` parameters (units are px/s, convert to per-frame by dividing by target FPS or use dt-based multiplication)
+    - Load/align values from `game-config.json`: gravity 800 px/s², jump velocity -300 px/s, terminal velocity down 600 px/s, terminal velocity up -400 px/s, wall speed 120 px/s, gap size 140px, wall spacing 350px, sprite size 32×32px, hitbox radius 12px
     - _Reference: `game-config.json`_
     - _Requirements: 1.1, 12.4_
 
@@ -53,10 +52,11 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - _Reference: `game-config.json` for all physics constants_
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 
-  - [x] 2.2 Write property tests for physics (Properties 1-3)
-    - **Property 1: Physics step correctness** — verify gravity application and position update with random vy and dt
-    - **Property 2: Flap sets velocity absolutely** — verify flap always sets vy to -300 px/s regardless of prior vy
-    - **Property 3: Velocity is always capped within terminal bounds** — verify clamping for random velocities
+  - [x]* 2.2 Write property tests for physics (Properties 1-4)
+    - **Property 1: Velocity clamping invariant**
+    - **Property 2: Momentum conservation with additive gravity**
+    - **Property 3: Position update proportional to delta-time**
+    - **Property 4: Jump resets velocity**
     - **Validates: Requirements 2.1, 2.2, 2.3, 2.4, 2.5, 2.6**
 
 - [x] 3. Implement pipe system with progressive difficulty
@@ -69,10 +69,11 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - _Reference: `game-config.json` for wall speed, gap size, spacing, and difficulty scaling_
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
 
-  - [x] 3.2 Write property tests for pipes (Properties 4-6)
-    - **Property 4: Pipe gap placement is within valid bounds** — verify gap center respects minEdgeDistance
-    - **Property 5: Progressive speed formula** — verify speed calculation matches formula and never exceeds max speed (250 px/s)
-    - **Property 6: Pipe scrolling and removal** — verify position decreases by speed×dt and off-screen pipes are removed
+  - [x]* 3.2 Write property tests for pipes (Properties 5-8)
+    - **Property 5: Pipe gap center within valid bounds**
+    - **Property 6: Pipe speed formula correctness**
+    - **Property 7: Pipe scrolling proportional to speed and delta-time**
+    - **Property 8: Off-screen pipe removal**
     - **Validates: Requirements 3.2, 3.3, 3.5, 3.6, 3.7**
 
 - [x] 4. Implement collision detection system
@@ -86,12 +87,12 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - _Reference: `ghosty-sprites.md` for hitbox radius 12px and center offset (16,16)_
     - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.9_
 
-  - [x] 4.2 Write property tests for collision (Properties 7-9, 24-25)
-    - **Property 7: Circle-vs-rectangle overlap detection correctness** — verify with random circles and rectangles
-    - **Property 8: Collision circle and pipe rectangle computation** — verify geometry derivation from positions (32×32 sprite, 12px radius)
-    - **Property 9: Invincibility suppresses collision** — verify no collision reported during invincibility window
-    - **Property 24: Ground collision via circle boundary** — verify ground detection at correct y position
-    - **Property 25: Ceiling clamp via circle boundary** — verify clamping when circle top <= 0
+  - [x]* 4.2 Write property tests for collision (Properties 9-11, 28-29)
+    - **Property 9: Collision circle computation**
+    - **Property 10: Circle-vs-rectangle collision detection correctness**
+    - **Property 11: Invincibility suppresses collision**
+    - **Property 28: Ground collision via circle boundary**
+    - **Property 29: Ceiling clamp via circle boundary**
     - **Validates: Requirements 4.1, 4.2, 4.3, 4.4, 4.5, 4.9, 2.7**
 
 - [x] 5. Checkpoint - Ensure all tests pass
@@ -106,11 +107,11 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - Implement `parseHighScore(raw)` validating stored value (returns non-negative integer or 0)
     - _Requirements: 5.1, 5.2, 5.4, 6.1, 6.2, 6.3, 6.4_
 
-  - [x] 6.2 Write property tests for scoring (Properties 10-13)
-    - **Property 10: Scoring correctness and idempotence** — verify score increments exactly once per pipe
-    - **Property 11: Score display format** — verify format string for random score/highScore values
-    - **Property 12: High score update logic** — verify update only when currentScore > storedHighScore
-    - **Property 13: High score parsing from storage** — verify parsing of valid/invalid localStorage values
+  - [x]* 6.2 Write property tests for scoring (Properties 12-15)
+    - **Property 12: Scoring exactly once per pipe**
+    - **Property 13: Score display format**
+    - **Property 14: High score persistence logic**
+    - **Property 15: High score parsing from storage**
     - **Validates: Requirements 5.1, 5.2, 5.4, 6.2, 6.3**
 
 - [x] 7. Implement milestone and character variant system
@@ -122,9 +123,10 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - _Reference: `ghosty-sprites.md` for character variant tint colors and transition timing_
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 14.1, 14.2, 14.3, 14.4, 14.5, 14.6_
 
-  - [x] 7.2 Write property tests for milestones (Properties 14, 23)
-    - **Property 14: Milestone trigger and cycling** — verify trigger at multiples of 100 and correct wrapping
-    - **Property 23: Character variant transition interpolation** — verify linear blend progress over transition duration
+  - [x]* 7.2 Write property tests for milestones (Properties 16-17, 27)
+    - **Property 16: Milestone detection at multiples of 100**
+    - **Property 17: Milestone and variant cycle wrapping**
+    - **Property 27: Character variant transition interpolation**
     - **Validates: Requirements 7.1, 7.4, 14.2, 14.4, 14.5**
 
 - [x] 8. Implement cloud and particle systems
@@ -136,10 +138,10 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - _Reference: `game-config.json` for cloud layer speeds and dimensions_
     - _Requirements: 13.1, 13.2, 13.3, 13.4, 13.5, 13.6, 13.7_
 
-  - [x] 8.2 Write property tests for clouds (Properties 20-22)
-    - **Property 20: Cloud layer properties invariant** — verify width, opacity, speed match layer ranges
-    - **Property 21: Cloud recycling positions** — verify respawned clouds are at right edge with valid y
-    - **Property 22: Minimum cloud count per layer** — verify at least 2 clouds per layer after update
+  - [x]* 8.2 Write property tests for clouds (Properties 24-26)
+    - **Property 24: Cloud layer properties match specification**
+    - **Property 25: Cloud respawn position constraints**
+    - **Property 26: Cloud minimum count per layer**
     - **Validates: Requirements 13.2, 13.3, 13.4, 13.5, 13.7**
 
   - [x] 8.3 Create `src/particles.js` with particle emission, fade, and removal
@@ -148,8 +150,8 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - Implement `getParticleOpacity(particle, now)` calculating opacity based on elapsed time vs lifetime
     - _Requirements: 10.5, 10.6_
 
-  - [x] 8.4 Write property tests for particles (Property 17)
-    - **Property 17: Particle lifecycle** — verify opacity decay formula and radius bounds
+  - [x]* 8.4 Write property tests for particles (Property 20)
+    - **Property 20: Particle opacity linear decay**
     - **Validates: Requirements 10.5, 10.6**
 
 - [x] 9. Checkpoint - Ensure all tests pass
@@ -174,19 +176,12 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - Implement cloud rendering per layer (background → midground → foreground interleaved with pipes)
     - Implement pipe rendering with body and cap batching (same fillStyle per group, green #4CAF50 body, darker #388E3C caps)
     - Implement Ghosty rendering with 32×32px sprite from `assets/ghosty.png`, aspect-ratio scaling, variant tint overlay (`globalCompositeOperation: 'multiply'`), rotation, and opacity
-    - **Implement animation states from `ghosty-sprites.md`:**
-      - Idle state: 2 frames at 400ms each (gentle bob, 2px vertical shift) — used during start/menu
-      - Flap state: 3 frames at 100ms each (squish → normal → stretch) — triggered on each input
-      - Death state: 4 frames at 125ms each (flash + tumble rotation 0°→90°→180°→270°) — triggered on collision
+    - Implement animation states from `ghosty-sprites.md` (Idle: 2 frames at 400ms, Flap: 3 frames at 100ms, Death: 4 frames at 125ms)
     - Implement fallback placeholder shape if sprite fails to load (24×24 white circle with two black dot eyes per `ghosty-sprites.md`)
     - Implement ground bar rendering (dark navy #1a1a2e, full width, 30px height, off-screen canvas for static element)
     - Implement particle trail rendering (2-4px radius circles matching current variant tint)
     - Implement score indicator floating "+1" text with fade and drift (18px bold, 600ms duration, 30px upward drift)
-    - **Implement UI layouts from `ui-mockups.md`:**
-      - Main menu: "FLAPPY KIRO" title centered upper third, Ghosty idle animation centered, "Press SPACE or tap to start" prompt, high score display, parallax clouds scrolling
-      - In-game HUD: Score display at bottom center ("Score: X | High: Y"), white text with 2px dark shadow, 16px monospace font
-      - Pause overlay: Semi-transparent dark layer (rgba(0,0,0,0.5)), "PAUSED" centered large bold white text, "Press ESC or P to resume" instruction below
-      - Game over screen: "GAME OVER" title, final score displayed prominently, "NEW HIGH!" badge (conditional), "Press any key to restart" prompt (appears after 500ms cooldown)
+    - Implement UI layouts from `ui-mockups.md` (main menu, in-game HUD, pause overlay, game over screen)
     - Implement screen shake offset application with linear decay
     - Render in correct layer order: background → bg clouds → mid clouds → pipes → fg clouds → particles → ghosty → ground → score indicators → score display → overlays
     - _Reference: `ghosty-sprites.md` for sprite dimensions, animation states, and fallback; `ui-mockups.md` for all screen layouts and typography_
@@ -204,11 +199,11 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - Handle canvas context check at startup (abort with error message if unavailable)
     - _Requirements: 12.1, 12.2, 12.3, 1.6, 4.6, 8.2, 8.5, 8.6, 9.2_
 
-  - [x] 12.2 Write property tests for game loop utilities (Properties 15-16, 18-19)
-    - **Property 15: Game over input cooldown** — verify input accepted only after cooldown elapsed
-    - **Property 16: Pause freezes all state** — verify no state changes during paused update
-    - **Property 18: Screen shake decay** — verify linear amplitude decay over duration
-    - **Property 19: Delta-time capping** — verify dt is capped at CONFIG.physics.deltaTimeCap (250ms)
+  - [x]* 12.2 Write property tests for game loop utilities (Properties 18-19, 21, 23)
+    - **Property 18: Restart delay enforcement**
+    - **Property 19: Pause freezes all game state**
+    - **Property 21: Screen shake linear decay**
+    - **Property 23: Delta-time capping**
     - **Validates: Requirements 8.5, 8.6, 9.2, 10.7, 12.3**
 
 - [x] 13. Set up test infrastructure and integration tests
@@ -216,7 +211,7 @@ Implement a retro-style Flappy Bird browser game using vanilla HTML5 Canvas and 
     - Install vitest, jsdom, and fast-check as dev dependencies
     - Create `vitest.config.js` with jsdom environment
     - Create test directory structure (`tests/`)
-    - Write a sample integration test verifying the game loop runs 1000 frames without error
+    - Write integration test verifying the game loop runs 1000 frames without error
     - Write integration test for full restart cycle (state reset correctness)
     - _Requirements: 12.1, 8.5_
 

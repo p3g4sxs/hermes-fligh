@@ -29,19 +29,19 @@ export const CONFIG = {
     invincibilityDuration: 500,  // ms after game start
   },
 
-  // ─── Pipes (speeds in px/s — multiply by dt at runtime) ───
+  // ─── Pillars (speeds in px/s — multiply by dt at runtime) ───
   pipes: {
     gapHeight: 140,              // px — vertical gap between top and bottom
-    horizontalSpacing: 350,      // px — distance between consecutive pipe pairs
+    horizontalSpacing: 350,      // px — distance between consecutive pillar pairs
     minEdgeDistance: 60,         // px — minimum from top/ground for gap center
     baseSpeed: 120,              // px/s at score 0
     speedIncrement: 15,          // px/s increase per 10 points
     maxSpeed: 250,               // px/s cap
-    bodyWidth: 52,               // px — width of pipe body
-    capHeight: 20,               // px — height of pipe cap
-    capOverhang: 4,              // px — overhang beyond body on each side
-    bodyColor: '#4CAF50',
-    capColor: '#388E3C',
+    bodyWidth: 52,               // px — width of pillar body
+    capHeight: 20,               // px — height of pillar capital
+    capOverhang: 6,              // px — overhang beyond body on each side (wider capital)
+    bodyColor: '#E8DCC8',        // marble/sandstone color
+    capColor: '#C4B59A',         // darker stone for capital
   },
 
   // ─── Collision Response ───────────────────────────────────
@@ -70,27 +70,32 @@ export const CONFIG = {
 
   // ─── Milestone ────────────────────────────────────────────
   milestone: {
-    interval: 100,               // points between celebrations
+    interval: 1,                 // points between celebrations (every point)
     transitionDuration: 500,     // ms for character variant blend
     backgroundTones: [
-      '#87CEEB',  // default light blue
-      '#FFD700',  // gold
-      '#FF6B6B',  // coral
-      '#A78BFA',  // purple
-      '#34D399',  // emerald
-      '#F472B6',  // pink
+      '#87CEEB',  // Mediterranean sky blue — always this color
+      '#87CEEB',
+      '#87CEEB',
+      '#87CEEB',
+      '#87CEEB',
+      '#87CEEB',
     ],
     variantTints: [
       null,        // default (no tint)
-      '#FFD700',   // gold tint
-      '#FF6B6B',   // coral tint
-      '#A78BFA',   // purple tint
-      '#34D399',   // emerald tint
-      '#F472B6',   // pink tint
+      null,
+      null,
+      null,
+      null,
+      null,
     ],
   },
 
-  // ─── Game Over ────────────────────────────────────────────
+  // ─── Laser ─────────────────────────────────────────────────
+  laser: {
+    cooldown: 20000,             // ms — 20 seconds to recharge
+    beamDuration: 300,           // ms — how long the beam is visible
+    destroyRadius: 80,           // px — how much of the pipe is destroyed
+  },
   gameOver: {
     inputCooldown: 500,          // ms before restart input accepted
   },
@@ -143,7 +148,7 @@ export const CONFIG = {
   // ─── Ground ───────────────────────────────────────────────
   ground: {
     height: 30,                  // px
-    color: '#1a1a2e',
+    color: '#8B7355',            // stone/marble floor
   },
 
   // ─── Rendering ────────────────────────────────────────────

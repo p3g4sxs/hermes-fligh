@@ -16,9 +16,10 @@
  * @param {function} callbacks.onPause - Called when the player pauses during playing.
  * @param {function} callbacks.onUnpause - Called when the player unpauses during paused.
  * @param {function} callbacks.onRestart - Called when the player restarts from game over.
+ * @param {function} callbacks.onLaser - Called when the player fires the laser during playing.
  */
 export function setupInput(canvas, callbacks) {
-  const { getPhase, onStart, onFlap, onPause, onUnpause, onRestart } = callbacks;
+  const { getPhase, onStart, onFlap, onPause, onUnpause, onRestart, onLaser } = callbacks;
 
   // ─── Keyboard Events ──────────────────────────────────────
   document.addEventListener('keydown', (e) => {
@@ -32,6 +33,13 @@ export function setupInput(canvas, callbacks) {
       } else if (phase === 'paused') {
         onUnpause();
       }
+      return;
+    }
+
+    // Laser (L or Shift)
+    if ((e.code === 'KeyL' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') && phase === 'playing') {
+      e.preventDefault();
+      if (onLaser) onLaser();
       return;
     }
 

@@ -28,12 +28,37 @@ export function shouldSpawnPipe(pipes) {
 }
 
 /**
+ * Tech problem labels that appear on obstacles.
+ */
+const TECH_PROBLEMS = [
+  'High Latency',
+  'API Error 500',
+  'DB Timeout',
+  'Memory Leak',
+  'Null Pointer',
+  'Race Condition',
+  'Stack Overflow',
+  'DNS Failure',
+  'SSL Expired',
+  'Deadlock',
+  'OOM Kill',
+  'Packet Loss',
+  'CORS Blocked',
+  'Auth Expired',
+  'Cache Miss',
+  'Disk Full',
+  'CPU 100%',
+  'Connection Reset',
+  'Schema Mismatch',
+  'Rate Limited',
+];
+
+let techProblemIndex = 0;
+
+/**
  * Creates a new pipe object with a randomized gap center within valid bounds.
  * The pipe starts at the right edge of the canvas.
- *
- * Valid bounds for gapCenterY: [minEdgeDistance, canvas.height - ground.height - minEdgeDistance]
- *
- * @returns {{ x: number, gapCenterY: number, scored: boolean }} New pipe object
+ * Each pipe gets a random tech problem label.
  */
 export function spawnPipe() {
   const { minEdgeDistance } = CONFIG.pipes;
@@ -42,10 +67,14 @@ export function spawnPipe() {
 
   const gapCenterY = minY + Math.random() * (maxY - minY);
 
+  const label = TECH_PROBLEMS[techProblemIndex % TECH_PROBLEMS.length];
+  techProblemIndex++;
+
   return {
     x: CONFIG.canvas.width,
     gapCenterY,
     scored: false,
+    label,
   };
 }
 
